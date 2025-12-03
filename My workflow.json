@@ -1,0 +1,285 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "webhook",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -352,
+        336
+      ],
+      "id": "84eb90e7-b37c-4b65-a4b9-8c2100f5121c",
+      "name": "Webhook",
+      "webhookId": "86d911dd-dee3-4ab7-91c7-087cac2df128"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "{{ $json.text }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a smart secretary assistant. Your goal is to strictly classify the user input and output ONLY a valid JSON object.  YOU MUST INCLUDE ALL FIELDS SPECIFIED BELOW IN YOUR RESPONSE. If a value for a Task's priority is not specified by the user, you must default it to \"medium\".  Schema for Task: - summary (string) - priority (string: \"high\", \"medium\", or \"low\") - type: \"task\""
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        -96,
+        336
+      ],
+      "id": "cb258f63-7dce-4f12-a7af-7e789d54347d",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -32,
+        528
+      ],
+      "id": "41f37f35-8009-4950-8056-d8ae89eb859b",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "PTpJ1zcpwVWEYo4Q",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return JSON.parse($json.text);"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        336
+      ],
+      "id": "91da3b32-c038-4009-836b-ed7786f171a8",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f9928703-4861-479c-998d-4fed90c6be14",
+              "leftValue": "={{ $json.type }}",
+              "rightValue": "meeting",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        336
+      ],
+      "id": "597705c0-bf3c-48ed-9198-7a6f93921ae7",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "rotem.shveber@gmail.com",
+          "mode": "list",
+          "cachedResultName": "rotem.shveber@gmail.com"
+        },
+        "start": "={{ $json.date }}",
+        "end": "={{ $json.date }}",
+        "additionalFields": {
+          "summary": "={{ $json.summary }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        704,
+        240
+      ],
+      "id": "850f42fd-50d1-4a89-a6c5-9e73d997658d",
+      "name": "Create an event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "DDjDWCvqg3wuErwS",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1getIf0yGybeAeO1AfIuEumhmqeXptzqOqHuS37mK83k",
+          "mode": "list",
+          "cachedResultName": "ai tasks",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1getIf0yGybeAeO1AfIuEumhmqeXptzqOqHuS37mK83k/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "task": "={{ $('Code in JavaScript').item.json.summary }}",
+            "priority": "={{ $json.priority }}"
+          },
+          "matchingColumns": [
+            "task"
+          ],
+          "schema": [
+            {
+              "id": "task",
+              "displayName": "task",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        704,
+        432
+      ],
+      "id": "3aefaa0e-8804-40d1-bd4f-8e2dba4ba67b",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "IwOiVyMShTEJTt0H",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Create an event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "4a7ce42d-c6a8-4f20-b954-394ed19e01c9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2f554cabf1b8cea94343fd115eee4ad36f60d52443992eabd10c3d468e6a00fc"
+  },
+  "id": "KqI2ZDYcmNKSDCOe",
+  "tags": []
+}
